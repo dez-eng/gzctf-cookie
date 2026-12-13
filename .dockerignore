@@ -1,0 +1,8 @@
+.git
+.github
+solve
+dist
+*.md
+out.log
+err.log
+__pycache__
