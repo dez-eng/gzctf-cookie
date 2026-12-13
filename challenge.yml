@@ -1,23 +1,22 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/dimasma0305/gzcli/refs/heads/main/internal/template/templates/others/ctf-template/.gzctf/challenge.schema.yaml
+﻿# yaml-language-server: $schema=https://raw.githubusercontent.com/dimasma0305/gzcli/refs/heads/main/internal/template/templates/others/ctf-template/.gzctf/challenge.schema.yaml
 name: "Cookie"
 author: "dez-eng"
 category: "Web"
 description: |
-  C00K13 BAKERY 新开张。店里的会员卡不发在页面上——
+  C00K13 BAKERY 鏂板紑寮犮€傚簵閲岀殑浼氬憳鍗′笉鍙戝湪椤甸潰涓娾€斺€?
+  浣犱竴杩涢棬锛屽崱鐗囧氨宸茬粡璐村湪浣犵殑娴忚鍣ㄩ噷浜嗐€?
+  **鎻愮ず**
 
-  你一进门，卡片就已经贴在你的浏览器里了。
-
-  **提示**
-
-  - 按 `F12` 打开开发者工具：Application（应用）→ Storage（存储）→ Cookies
-  - 或者直接在 Console 里敲 `document.cookie`
-  - 会员卡上那串暗号就是要提交的 flag
+  - 鎸?`F12` 鎵撳紑寮€鍙戣€呭伐鍏凤細Application锛堝簲鐢級鈫?Storage锛堝瓨鍌級鈫?Cookies
+  - 鎴栬€呯洿鎺ュ湪 Console 閲屾暡 `document.cookie`
+  - 浼氬憳鍗′笂閭ｄ覆鏆楀彿灏辨槸瑕佹彁浜ょ殑 flag
 type: "DynamicContainer"
 value: 1000
 container:
-  containerImage: "ghcr.io/dez-eng/gzctf-cookie:latest"
+  containerImage: "ghcr.io/dez-eng/gzctf-cookie:v2"
   flagTemplate: "flag{c00k13_[TEAM_HASH]}"
   exposePort: 8000
   memoryLimit: 128
   cpuCount: 5
   storageLimit: 64
+
