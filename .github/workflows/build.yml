@@ -73,23 +73,27 @@ jobs:
             sleep 1
           done
 
-      - name: Exploit chain must return the injected flag
+      - name: The flag cookie must carry the injected flag
         run: |
           set -euo pipefail
           out=$(python3 solve/solve.py http://127.0.0.1:8000)
           echo "$out"
           echo "$out" | grep -q 'flag{ci_smoke_ok}'
 
-      - name: Negative checks (no token / bad signature)
+      - name: Cookie must be readable by the browser (no HttpOnly) and body must stay clean
         run: |
           set -euo pipefail
-          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/admin)
-          test "$code" = "401"
-          code=$(curl -s -o /dev/null -w '%{http_code}' \
-            -H 'Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYWRtaW4ifQ.bad' \
-            http://127.0.0.1:8000/admin)
-          test "$code" = "401"
-          echo "both rejections ok"
+          hdr=$(curl -sS -D - -o /dev/null http://127.0.0.1:8000/)
+          echo "$hdr"
+          echo "$hdr" | grep -qi '^set-cookie: flag=flag{ci_smoke_ok}'
+          if echo "$hdr" | grep -qi '^set-cookie: flag=.*httponly'; then
+            echo "flag cookie must not be HttpOnly"; exit 1
+          fi
+          body=$(curl -sS http://127.0.0.1:8000/)
+          if grep -q 'flag{' <<<"$body"; then
+            echo "flag leaked into the page body"; exit 1
+          fi
+          echo "cookie readable, body clean"
 
       - name: Container logs on failure
         if: failure()

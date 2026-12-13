@@ -3,18 +3,15 @@ name: "Cookie"
 author: "dez-eng"
 category: "Web"
 description: |
-  C00K13 BAKERY 新开张。每块饼干都盖着本店的火漆印，可惜配方一直没换过。
+  C00K13 BAKERY 新开张。店里的会员卡不发在页面上——
 
-  本店只认 cookie 里的 `token`。想进仓库（`/admin`）得先证明你是员工。
+  你一进门，卡片就已经贴在你的浏览器里了。
 
   **提示**
 
-  - 随便逛逛：`GET /`、`GET /robots.txt`、`GET /assets/recipe.js`、`GET /api/whoami`
-  - token 是 HS256 的 JWT，密钥是"店名 + 会员编号"拼出来的老配方
-  - flag 不会印在页面上，它会被塞进你的 `flag` cookie 里
-
-  > 附件里有一份小字典，懒得猜的话可以拿去跑。
-
+  - 按 `F12` 打开开发者工具：Application（应用）→ Storage（存储）→ Cookies
+  - 或者直接在 Console 里敲 `document.cookie`
+  - 会员卡上那串暗号就是要提交的 flag
 type: "DynamicContainer"
 value: 1000
 container:
@@ -22,6 +19,5 @@ container:
   flagTemplate: "flag{c00k13_[TEAM_HASH]}"
   exposePort: 8000
   memoryLimit: 128
-  cpuCount: 1
+  cpuCount: 5
   storageLimit: 64
-provide: "./dist"

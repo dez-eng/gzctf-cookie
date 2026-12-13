@@ -1,7 +1,7 @@
 FROM python:3.12-alpine
 
 LABEL org.opencontainers.image.title="gzctf-cookie" \
-      org.opencontainers.image.description="C00K13 BAKERY - cookie/JWT web challenge for GZCTF" \
+      org.opencontainers.image.description="C00K13 BAKERY - cookie web challenge for GZCTF (sign-in level)" \
       org.opencontainers.image.source="https://github.com/dez-eng/gzctf-cookie"
 
 WORKDIR /app
