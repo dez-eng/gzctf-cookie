@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths-ignore:
       - "**.md"
-      - "solve/**"
   workflow_dispatch:
 
 env:
@@ -50,3 +49,48 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  smoke:
+    needs: docker
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Pull published image (anonymous)
+        run: docker pull ghcr.io/dez-eng/gzctf-cookie:latest
+
+      - name: Run container with an injected GZCTF_FLAG
+        run: |
+          docker run -d --name chal -p 8000:8000 \
+            -e GZCTF_FLAG='flag{ci_smoke_ok}' \
+            ghcr.io/dez-eng/gzctf-cookie:latest
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/healthz; then echo; break; fi
+            sleep 1
+          done
+
+      - name: Exploit chain must return the injected flag
+        run: |
+          set -euo pipefail
+          out=$(python3 solve/solve.py http://127.0.0.1:8000)
+          echo "$out"
+          echo "$out" | grep -q 'flag{ci_smoke_ok}'
+
+      - name: Negative checks (no token / bad signature)
+        run: |
+          set -euo pipefail
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/admin)
+          test "$code" = "401"
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H 'Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYWRtaW4ifQ.bad' \
+            http://127.0.0.1:8000/admin)
+          test "$code" = "401"
+          echo "both rejections ok"
+
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs chal || true

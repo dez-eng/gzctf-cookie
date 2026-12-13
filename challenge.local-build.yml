@@ -1,0 +1,35 @@
+# 无 registry 兜底方案 —— 让 GZCTF 自己在宿主机上编译镜像
+#
+# 适用场景：GHCR 拉不动 / 不想用私有 registry / 比赛机不能出网。
+# 用法：把本文件内容覆盖到 challenge.yml（或改名为 challenge.yml 后导入），
+#       并把整个题目目录（含 Dockerfile 与 app.py）作为题目包上传。
+#       GZCTF 会识别 ./Dockerfile 为本地构建，构建后自动打 tag 运行。
+#
+# yaml-language-server: $schema=https://raw.githubusercontent.com/dimasma0305/gzcli/refs/heads/main/internal/template/templates/others/ctf-template/.gzctf/challenge.schema.yaml
+name: "Cookie"
+author: "dez-eng"
+category: "Web"
+description: |
+  C00K13 BAKERY 新开张。每块饼干都盖着本店的火漆印，可惜配方一直没换过。
+
+  本店只认 cookie 里的 `token`。想进仓库（`/admin`）得先证明你是员工。
+
+  **提示**
+
+  - 随便逛逛：`GET /`、`GET /robots.txt`、`GET /assets/recipe.js`、`GET /api/whoami`
+  - token 是 HS256 的 JWT，密钥是"店名 + 会员编号"拼出来的老配方
+  - flag 不会印在页面上，它会被塞进你的 `flag` cookie 里
+
+  > 附件里有一份小字典，懒得猜的话可以拿去跑。
+
+type: "DynamicContainer"
+value: 1000
+container:
+  # 本地路径 → GZCTF 用 Docker on host 构建，不走 registry
+  containerImage: "./Dockerfile"
+  flagTemplate: "flag{c00k13_[TEAM_HASH]}"
+  exposePort: 8000
+  memoryLimit: 128
+  cpuCount: 1
+  storageLimit: 64
+provide: "./dist"
